@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CoreForge — Metaplex Core</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Core<span>Forge</span></div>
+    <nav>
+      <button class="nav-btn active" data-view="assets">Assets</button>
+      <button class="nav-btn" data-view="collections">Collections</button>
+      <button class="nav-btn" data-view="plugins">Plugins</button>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="badge devnet" id="netBadge">Devnet</span>
+      <small id="rpcState">checking RPC…</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="wallet-info" id="walletInfo">
+        <span class="dot off" id="walletDot"></span>
+        <span id="walletText">Wallet not connected</span>
+        <small id="walletBalance"></small>
+      </div>
+      <div>
+        <button id="connectBtn" class="primary">Connect Phantom Wallet</button>
+        <button id="disconnectBtn" class="ghost hidden">Disconnect</button>
+      </div>
+    </header>
+
+    <!-- Shown until a wallet is connected -->
+    <section id="gate" class="card gate">
+      <h1>Connect your wallet</h1>
+      <p>CoreForge manages Metaplex Core NFTs on <b>Solana Devnet</b>. Your Phantom wallet signs every transaction —
+         the server never sees or stores a private key.</p>
+      <ol>
+        <li>Install the <a href="https://phantom.app/download" target="_blank" rel="noopener">Phantom extension</a>.</li>
+        <li>Phantom → Settings → Developer Settings → turn on <b>Testnet Mode</b> and choose <b>Solana Devnet</b>.</li>
+        <li>Get free Devnet SOL from <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</li>
+      </ol>
+      <p class="hint" id="gateHint"></p>
+    </section>
+
+    <div id="app" class="hidden">
+      <!-- ============ ASSETS ============ -->
+      <section class="view" id="view-assets">
+        <h1>Assets</h1>
+
+        <div class="card">
+          <h2>Create asset</h2>
+          <form id="createAssetForm" class="grid2">
+            <label>Name<input name="name" required maxlength="100" placeholder="Cyber Warrior #001" /></label>
+            <label>Collection (optional)
+              <select name="collection" id="createAssetCollection"><option value="">— none —</option></select>
+            </label>
+            <label class="span2">Description<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+            <label>Image URL<input name="image" type="url" placeholder="https://…/image.png" /></label>
+            <label>Metadata URI (optional)<input name="uri" placeholder="https://…/metadata.json" /></label>
+            <p class="hint span2">If Metadata URI is empty, a metadata JSON is generated from the fields above and hosted by <i>this local server</i> (development only — not visible to other wallets or explorers). If you provide a URI, description and image are ignored.</p>
+            <div class="span2"><button class="primary" type="submit">Create NFT</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><h2>My assets</h2><button id="refreshAssets" class="ghost">Refresh</button></div>
+          <div id="myAssets" class="gallery"></div>
+        </div>
+
+        <div class="card">
+          <h2>Fetch asset by address</h2>
+          <form id="fetchAssetForm" class="inline">
+            <input name="address" placeholder="Asset public key" required />
+            <button type="submit">Fetch</button>
+          </form>
+          <div id="assetDetail"></div>
+        </div>
+
+        <div class="card">
+          <h2>Update asset</h2>
+          <form id="updateAssetForm" class="grid2">
+            <label class="span2">Asset address<input name="asset" list="assetList" required placeholder="Asset public key" /></label>
+            <label>New name<input name="name" maxlength="100" /></label>
+            <label>New metadata URI<input name="uri" placeholder="https://…" /></label>
+            <p class="hint span2">Signed by the asset's <b>update authority</b> (the collection's update authority for collection assets) — not necessarily the owner. Leave a field empty to keep it.</p>
+            <div class="span2"><button class="primary" type="submit">Update</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Transfer asset</h2>
+          <form id="transferAssetForm" class="grid2">
+            <label>Asset address<input name="asset" list="assetList" required /></label>
+            <label>Recipient wallet<input name="newOwner" required placeholder="Recipient public key" /></label>
+            <p class="hint span2">Signed by the asset <b>owner</b> (or its Transfer Delegate).</p>
+            <div class="span2"><button class="primary" type="submit">Transfer</button></div>
+          </form>
+        </div>
+
+        <div class="card danger-card">
+          <h2>Burn asset</h2>
+          <form id="burnAssetForm" class="inline">
+            <input name="asset" list="assetList" required placeholder="Asset public key" />
+            <button class="danger" type="submit">Burn…</button>
+          </form>
+          <p class="hint">Permanent. You will be asked to confirm before anything is sent to Phantom.</p>
+        </div>
+      </section>
+
+      <!-- ============ COLLECTIONS ============ -->
+      <section class="view hidden" id="view-collections">
+        <h1>Collections</h1>
+
+        <div class="card">
+          <h2>Create collection</h2>
+          <form id="createCollectionForm" class="grid2">
+            <label>Name<input name="name" required maxlength="100" /></label>
+            <label>Collection image URL<input name="image" type="url" placeholder="https://…/cover.png" /></label>
+            <label class="span2">Description<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+            <label class="span2">Metadata URI (optional)<input name="uri" placeholder="https://…/collection.json" /></label>
+            <p class="hint span2">Empty URI = metadata is generated and hosted locally (development only).</p>
+            <div class="span2"><button class="primary" type="submit">Create collection</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="row-between"><h2>My collections</h2><button id="refreshCollections" class="ghost">Refresh</button></div>
+          <div id="myCollections" class="list"></div>
+          <p class="hint">Collections whose update authority is your wallet.</p>
+        </div>
+
+        <div class="card">
+          <h2>Fetch collection</h2>
+          <form id="fetchCollectionForm" class="inline">
+            <input name="address" placeholder="Collection public key" required />
+            <button type="submit">Fetch</button>
+          </form>
+          <div id="collectionDetail"></div>
+          <h3 id="collectionAssetsTitle" class="hidden">Assets in this collection</h3>
+          <div id="collectionAssets" class="gallery"></div>
+        </div>
+
+        <div class="card">
+          <h2>Update collection</h2>
+          <form id="updateCollectionForm" class="grid2">
+            <label class="span2">Collection address<input name="collection" id="updateCollectionAddr" required /></label>
+            <label>New name<input name="name" maxlength="100" /></label>
+            <label>New metadata URI<input name="uri" /></label>
+            <p class="hint span2">Signed by the collection's <b>update authority</b>.</p>
+            <div class="span2"><button class="primary" type="submit">Update collection</button></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ PLUGINS ============ -->
+      <section class="view hidden" id="view-plugins">
+        <h1>Plugins</h1>
+        <div class="card">
+          <h2>Target asset</h2>
+          <form id="pluginLoadForm" class="inline">
+            <input id="pluginAsset" name="asset" list="assetList" required placeholder="Asset public key" />
+            <button type="submit">Load plugin state</button>
+          </form>
+          <p class="hint">Every button below builds a transaction for <b>the connected wallet</b> to sign. The Metaplex Core program — not this app — decides whether that wallet is allowed. Each action lists which wallet is expected to sign.</p>
+          <div id="pluginState"></div>
+        </div>
+        <div id="pluginPanels"></div>
+      </section>
+    </div>
+  </main>
+
+  <datalist id="assetList"></datalist>
+
+  <div id="busy" class="busy hidden"><div class="spinner"></div><div id="busyText">Working…</div></div>
+  <div id="toasts" class="toasts"></div>
+  <dialog id="confirmDlg"><form method="dialog">
+    <h3 id="confirmTitle"></h3><p id="confirmMsg"></p>
+    <div class="dlg-actions"><button value="cancel" class="ghost">Cancel</button><button value="ok" id="confirmOk" class="danger">Confirm</button></div>
+  </form></dialog>
+
+  <script src="/vendor/web3.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
