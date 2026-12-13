@@ -1,14 +1,16 @@
 {
-  "dependencies": {
-    "@metaplex-foundation/mpl-core": "^1.10.0",
-    "@metaplex-foundation/umi": "^1.6.0",
-    "@metaplex-foundation/umi-bundle-defaults": "^1.6.0",
-    "@metaplex-foundation/umi-uploader-irys": "^1.6.0",
-    "dotenv": "^18.0.10"
+  "name": "coreforge",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Educational Metaplex Core NFT manager (Solana Devnet, Phantom-signed)",
+  "workspaces": ["core-service", "backend", "frontend"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "npm run build -w @coreforge/core-service && npm run build -w @coreforge/backend && npm run build -w @coreforge/frontend",
+    "dev": "npm run build -w @coreforge/core-service && concurrently -k -n api,web -c blue,magenta \"npm run dev -w @coreforge/backend\" \"npm run dev -w @coreforge/frontend\"",
+    "start": "npm run start -w @coreforge/backend",
+    "typecheck": "npm run build -w @coreforge/core-service && npm run typecheck -ws --if-present",
+    "test": "npm run test -w @coreforge/core-service"
   },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
-  }
+  "devDependencies": { "concurrently": "^9.1.0" }
 }
